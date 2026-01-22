@@ -1,23 +1,41 @@
 import { NextRequest, NextResponse } from "next/server";
+import { supabase } from "@/app/lib/supabase";
 
 export async function GET(request: NextRequest) {
   try {
-    // Example API route template
-    const searchParams = request.nextUrl.searchParams;
-    const param = searchParams.get("param");
+    // Test Supabase client connection by querying chat_sessions table
+    const { data, error } = await supabase
+      .from("chat_sessions")
+      .select("id, created_at, title")
+      .limit(1);
 
-    // Your logic here
-    const data = {
-      message: "Test connection API endpoint",
+    if (error) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Supabase connection test failed",
+          error: error.message,
+          timestamp: new Date().toISOString(),
+        },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      message: "Supabase client connection successful",
+      data: data || [],
       timestamp: new Date().toISOString(),
-      param: param || null,
-    };
-
-    return NextResponse.json(data);
+    });
   } catch (error) {
     console.error("API route error:", error);
     return NextResponse.json(
-      { error: "Internal server error", details: String(error) },
+      {
+        success: false,
+        error: "Internal server error",
+        details: error instanceof Error ? error.message : String(error),
+        timestamp: new Date().toISOString(),
+      },
       { status: 500 }
     );
   }

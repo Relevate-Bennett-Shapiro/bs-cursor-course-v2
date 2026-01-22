@@ -11,6 +11,6 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "task-master-ai": "^0.12.1"
+    "task-master-ai": "^0.37.1"
   }
 }
